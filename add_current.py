@@ -82,6 +82,6 @@ sheet = client.open_by_key(SPREADSHEET_ID).sheet1
 values = [df_combined.columns.tolist()] + df_combined.values.tolist()
 
 sheet.clear()
-sheet.update("A1", values)
+sheet.update(values, "A1")
 
 print("Google Sheet updated successfully!")
