@@ -4,6 +4,7 @@ import zipfile
 import json
 import os
 import gspread
+import numpy as np
 from oauth2client.service_account import ServiceAccountCredentials
 
 # ---- Unzip export.zip ----
@@ -36,7 +37,7 @@ merged = merged.rename(columns={'Name': 'Round Name'})
 vote_sum = df_votes.groupby('Spotify URI')['Points Assigned'].sum().reset_index()
 vote_sum = vote_sum.rename(columns={'Points Assigned': 'Total Votes'})
 merged = merged.merge(vote_sum, on='Spotify URI', how='left')
-
+merged['Total Votes'] = merged['Total Votes'].fillna(0).astype(int)
 merged['League'] = "Firefly 8"
 
 submission_summary = merged[
@@ -79,6 +80,10 @@ SPREADSHEET_ID = "1YOlQCaBlcjiE_x2-hL7gMeo-7eQ_p5a2rECw3vg3U4c"   # <-- add your
 sheet = client.open_by_key(SPREADSHEET_ID).sheet1
 
 # Convert DataFrame to list-of-lists
+df_out = df_combined.replace([np.inf, -np.inf], np.nan)
+df_out = df_out.astype(object).where(df_out.notna(), "")
+
+values = [df_out.columns.tolist()] + df_out.values.tolist()
 values = [df_combined.columns.tolist()] + df_combined.values.tolist()
 
 sheet.clear()
