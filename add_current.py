@@ -4,6 +4,7 @@ import zipfile
 import json
 import os
 import gspread
+import numpy as np
 from oauth2client.service_account import ServiceAccountCredentials
 
 # ---- Unzip export.zip ----
@@ -82,6 +83,11 @@ sheet = client.open_by_key(SPREADSHEET_ID).sheet1
 values = [df_combined.columns.tolist()] + df_combined.values.tolist()
 
 sheet.clear()
+df = df.replace([np.inf, -np.inf], np.nan)
+df = df.fillna("")
+
+values = [df.columns.tolist()] + df.values.tolist()
+
 sheet.update(values, "A1")
 
 print("Google Sheet updated successfully!")
